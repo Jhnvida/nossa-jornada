@@ -6,13 +6,17 @@ import styles from "./Dashboard.module.css";
 export const Dashboard = () => {
     return (
         <ProtectedRoute>
-            <main className={styles.container}>
+            <div className={styles.shell}>
+                <a href="#dashboard-main" className="skip-link">
+                    Pular para o conteúdo
+                </a>
+
                 <Sidebar />
 
-                <div className={styles.content}>
+                <main id="dashboard-main" className={styles.content}>
                     <Outlet />
-                </div>
-            </main>
+                </main>
+            </div>
         </ProtectedRoute>
     );
 };

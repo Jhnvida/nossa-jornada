@@ -7,22 +7,39 @@ export const Chapters = () => {
     const { chapters } = useChapters();
     if (!chapters || chapters.length === 0) return null;
 
+    const completedCount = chapters.filter((c) => c.status === "concluido").length;
+
     return (
         <section className={styles.chapters_section} id="chapters">
             <div className={styles.section_inner}>
-                <SectionHeader title="Planos" />
+                <div className={styles.top_row}>
+                    <SectionHeader title="Planos" />
+                    <span className={styles.counter}>
+                        {completedCount} de {chapters.length} concluídos
+                    </span>
+                </div>
 
-                <ul className={styles.chapters_list}>
+                <ul className={styles.list}>
                     {chapters.map((chapter) => {
                         const isCompleted = chapter.status === "concluido";
 
                         return (
-                            <li key={chapter.id} className={styles.chapter_item}>
-                                <div className={isCompleted ? styles.icon_done : styles.icon_pending}>
-                                    {isCompleted ? <Check size={14} /> : <span className={styles.pending_dot} />}
-                                </div>
+                            <li
+                                key={chapter.id}
+                                className={`${styles.item} ${isCompleted ? styles.item_done : ""}`}
+                            >
+                                <span
+                                    className={`${styles.check} ${isCompleted ? styles.check_done : ""}`}
+                                    aria-hidden="true"
+                                >
+                                    {isCompleted && <Check size={12} strokeWidth={2.5} />}
+                                </span>
 
-                                <span className={isCompleted ? styles.title_done : styles.title}>{chapter.title}</span>
+                                <span className={styles.title}>{chapter.title}</span>
+
+                                <span className={styles.status}>
+                                    {isCompleted ? "Concluído" : "Pendente"}
+                                </span>
                             </li>
                         );
                     })}

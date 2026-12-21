@@ -1,0 +1,98 @@
+.viewport {
+    pointer-events: none;
+
+    position: fixed;
+    z-index: 1500;
+    right: 20px;
+    bottom: 20px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    width: calc(100vw - 40px);
+    max-width: 340px;
+}
+
+.toast {
+    pointer-events: auto;
+
+    display: flex;
+    gap: 10px;
+    align-items: center;
+
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--text);
+
+    background-color: var(--surface);
+
+    animation: toast-in var(--duration-normal) var(--ease-out);
+}
+
+.icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+}
+
+.success .icon {
+    color: var(--success);
+}
+
+.error {
+    border-color: #fecaca;
+}
+
+.error .icon {
+    color: var(--danger);
+}
+
+.info .icon {
+    color: var(--text);
+}
+
+.message {
+    flex: 1;
+    min-width: 0;
+}
+
+.close {
+    cursor: pointer;
+
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+
+    width: 24px;
+    height: 24px;
+    border: none;
+
+    color: var(--text-muted);
+
+    background: transparent;
+
+    transition: color var(--duration-fast) var(--ease-out);
+}
+
+.close:hover {
+    color: var(--text);
+}
+
+@keyframes toast-in {
+    from {
+        transform: translateY(8px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}

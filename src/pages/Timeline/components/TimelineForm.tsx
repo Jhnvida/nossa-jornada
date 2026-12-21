@@ -15,46 +15,47 @@ export const TimelineForm = ({ data, onSave, onCancel, loading }: TimelineFormPr
     const [date, setDate] = useState(data?.date || "");
     const [description, setDescription] = useState(data?.description || "");
     const [imageUrl, setImageUrl] = useState(data?.image_url || "");
+    const [isMilestone, setIsMilestone] = useState(data?.is_milestone || false);
 
     function handleSubmit(e: SubmitEvent) {
         e.preventDefault();
         onSave({
-            title,
+            title: title.trim(),
             date,
-            description: description || null,
+            description: description.trim() || null,
             image_url: imageUrl || null,
-            is_milestone: data?.is_milestone || false,
+            is_milestone: isMilestone,
         });
     }
 
     return (
-        <form className={styles.form_container} onSubmit={handleSubmit}>
-            <h3 className={styles.list_title}>{data ? "Editar Evento" : "Novo Evento"}</h3>
-
+        <form className={styles.form_stack} onSubmit={handleSubmit}>
             <div className={styles.form_row}>
                 <div className={styles.form_group}>
-                    <label className="form-label" htmlFor="title">
+                    <label className="form-label" htmlFor="timeline-title">
                         Título
                     </label>
                     <input
                         className="form-input"
-                        id="title"
+                        id="timeline-title"
+                        name="title"
                         type="text"
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
-                        placeholder="Ex: O primeiro encontro"
+                        placeholder="Ex: O primeiro encontro…"
                         disabled={loading}
                         required
                     />
                 </div>
 
                 <div className={styles.form_group}>
-                    <label className="form-label" htmlFor="date">
+                    <label className="form-label" htmlFor="timeline-date">
                         Data
                     </label>
                     <input
                         className="form-input"
-                        id="date"
+                        id="timeline-date"
+                        name="date"
                         type="date"
                         value={date}
                         onChange={(e) => setDate(e.target.value)}
@@ -64,28 +65,46 @@ export const TimelineForm = ({ data, onSave, onCancel, loading }: TimelineFormPr
                 </div>
             </div>
 
-            <div className={styles.form_group_full}>
-                <label className="form-label">Imagem (opcional)</label>
-                <ImageSelector value={imageUrl} onChange={setImageUrl} />
-            </div>
-
-            <div className={styles.form_group_full}>
-                <label className="form-label" htmlFor="description">
+            <div className={styles.form_group}>
+                <label className="form-label" htmlFor="timeline-description">
                     Descrição (opcional)
                 </label>
                 <textarea
                     className="form-input"
-                    id="description"
+                    id="timeline-description"
+                    name="description"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Conte um pouco sobre esse momento..."
+                    placeholder="Conte um pouco sobre esse momento…"
                     disabled={loading}
                 />
             </div>
 
+            <div className={styles.form_group}>
+                <span className="form-label">Foto (opcional)</span>
+                <ImageSelector value={imageUrl} onChange={setImageUrl} />
+            </div>
+
+            <label className={styles.checkbox_row} htmlFor="timeline-milestone">
+                <input
+                    id="timeline-milestone"
+                    type="checkbox"
+                    className={styles.checkbox_input}
+                    checked={isMilestone}
+                    onChange={(e) => setIsMilestone(e.target.checked)}
+                    disabled={loading}
+                />
+                <span className={styles.checkbox_text}>
+                    <span className={styles.checkbox_label}>Destacar como marco especial</span>
+                    <span className={styles.checkbox_hint}>
+                        Destaca este momento em largura total na linha do tempo.
+                    </span>
+                </span>
+            </label>
+
             <div className={styles.form_actions}>
                 <button type="submit" className="btn btn-primary" disabled={loading}>
-                    {loading ? "Salvando..." : "Salvar"}
+                    {loading ? "Salvando…" : data ? "Salvar alterações" : "Salvar momento"}
                 </button>
                 <button type="button" className="btn btn-secondary" onClick={onCancel} disabled={loading}>
                     Cancelar

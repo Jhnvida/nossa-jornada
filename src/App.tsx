@@ -1,36 +1,38 @@
 import { AuthProvider } from "@/components/providers/AuthProvider";
+import { ToastProvider } from "@/components/providers/ToastProvider";
+import { Chapters } from "@/pages/Chapters/Chapters";
+import { Dashboard } from "@/pages/Dashboard/Dashboard";
+import { Overview } from "@/pages/Dashboard/Overview";
+import { Gallery } from "@/pages/Gallery/Gallery";
 import { Home } from "@/pages/Home/Home";
-import { lazy, Suspense } from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { Login } from "@/pages/Login/Login";
+import { Recipes } from "@/pages/Recipes/Recipes";
+import { Settings } from "@/pages/Settings/Settings";
+import { Timeline } from "@/pages/Timeline/Timeline";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import styles from "./App.module.css";
-
-const Login = lazy(() => import("@/pages/Login/Login").then((m) => ({ default: m.Login })));
-const Dashboard = lazy(() => import("@/pages/Dashboard/Dashboard").then((m) => ({ default: m.Dashboard })));
-const Timeline = lazy(() => import("@/pages/Timeline/Timeline").then((m) => ({ default: m.Timeline })));
-const Gallery = lazy(() => import("@/pages/Gallery/Gallery").then((m) => ({ default: m.Gallery })));
-const Chapters = lazy(() => import("@/pages/Chapters/Chapters").then((m) => ({ default: m.Chapters })));
-const Recipes = lazy(() => import("@/pages/Recipes/Recipes").then((m) => ({ default: m.Recipes })));
-const Settings = lazy(() => import("@/pages/Settings/Settings").then((m) => ({ default: m.Settings })));
 
 export const App = () => {
     return (
         <BrowserRouter>
             <AuthProvider>
-                <div className={styles.app_container}>
-                    <Suspense fallback={null}>
+                <ToastProvider>
+                    <div className={styles.app_container}>
                         <Routes>
                             <Route path="/" element={<Home />} />
                             <Route path="/login" element={<Login />} />
                             <Route path="/dashboard" element={<Dashboard />}>
-                                <Route index element={<Timeline />} />
+                                <Route index element={<Overview />} />
+                                <Route path="timeline" element={<Timeline />} />
                                 <Route path="gallery" element={<Gallery />} />
                                 <Route path="chapters" element={<Chapters />} />
                                 <Route path="recipes" element={<Recipes />} />
                                 <Route path="settings" element={<Settings />} />
                             </Route>
+                            <Route path="*" element={<Navigate to="/" replace />} />
                         </Routes>
-                    </Suspense>
-                </div>
+                    </div>
+                </ToastProvider>
             </AuthProvider>
         </BrowserRouter>
     );

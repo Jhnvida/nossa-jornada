@@ -1,44 +1,101 @@
-.meta {
+.featured {
     display: flex;
-    gap: 6px;
-    align-items: baseline;
+    flex-direction: column;
+    gap: 20px;
 
-    font-size: 13px;
-    color: var(--lp-secondary);
+    width: 100%;
+    padding: 20px 0;
+}
+
+.featured_media {
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    background-color: var(--surface-subtle);
+}
+
+.featured_body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 680px;
+}
+
+.featured_title {
+    font-family: var(--font-heading);
+    font-size: clamp(26px, 3.4vw, 36px);
+    font-weight: 500;
+    line-height: 1.15;
+    color: var(--text);
+    text-wrap: balance;
+    letter-spacing: -0.025em;
+}
+
+.featured_description {
+    font-size: 15.5px;
+    line-height: 1.65;
+    color: var(--text-secondary);
+}
+
+.entry {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+}
+
+.media {
+    overflow: hidden;
+    width: 100%;
+    background-color: var(--surface-subtle);
+}
+
+.media_wide {
+    aspect-ratio: 4 / 3;
+}
+
+.media_tall {
+    aspect-ratio: 4 / 5;
+}
+
+.image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
 
 .date {
-    font-weight: 400;
-    color: var(--lp-secondary);
-}
-
-.milestone_mark {
-    font-weight: 500;
-    color: var(--lp-primary);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
 }
 
 .title {
-    margin-top: 4px;
-
-    font-family: var(--lp-font-hero);
-    font-size: 18px;
-    font-weight: 600;
-    line-height: 1.3;
-    color: var(--lp-primary);
-    letter-spacing: -0.01em;
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--text);
+    letter-spacing: -0.02em;
 }
 
 .description {
-    margin-top: 8px;
-
-    font-size: 14px;
-    font-weight: 400;
+    max-width: 54ch;
+    font-size: 14.5px;
     line-height: 1.6;
-    color: var(--lp-on-surface-variant);
+    color: var(--text-secondary);
 }
 
 @media (width >= 768px) {
-    .title {
-        font-size: 19px;
+    .featured {
+        gap: 24px;
+        padding: 28px 0;
     }
 }

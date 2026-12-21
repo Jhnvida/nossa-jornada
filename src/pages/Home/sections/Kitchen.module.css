@@ -1,63 +1,23 @@
 .kitchen_section {
+    scroll-margin-top: 32px;
     width: 100%;
-    padding: 48px 0 64px;
-    border-top: 1px solid var(--lp-outline-variant);
-    background-color: var(--lp-surface-bright);
+    padding: 64px 24px 80px;
+    border-top: 1px solid var(--border);
 }
 
 .section_inner {
     width: 100%;
-    max-width: 1120px;
+    max-width: var(--container-max);
     margin: 0 auto;
-    padding: 0 24px;
 }
 
-.kitchen_mobile {
+.list {
     display: flex;
     flex-direction: column;
-    gap: 36px;
-    width: 100%;
-}
-
-.kitchen_desktop {
-    display: none;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 48px;
-    align-items: start;
-
-    width: 100%;
-}
-
-.kitchen_column {
-    display: flex;
-    flex-direction: column;
-    gap: 48px;
 }
 
 @media (width >= 768px) {
     .kitchen_section {
-        padding: 64px 0 96px;
-    }
-
-    .section_inner {
-        padding: 0 48px;
-    }
-
-    .kitchen_mobile {
-        display: none;
-    }
-
-    .kitchen_desktop {
-        display: grid;
-    }
-
-    .kitchen_staggered {
-        margin-top: 48px;
-    }
-}
-
-@media (width >= 1024px) {
-    .section_inner {
-        padding: 0 64px;
+        padding: 88px 48px 104px;
     }
 }

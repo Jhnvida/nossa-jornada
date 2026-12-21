@@ -1,31 +1,31 @@
-.container {
-    overflow: hidden;
+.shell {
     display: flex;
     flex-direction: column;
 
     width: 100%;
-    height: 100vh;
+    min-height: 100vh;
 
-    background-color: var(--lp-surface-bright);
+    background-color: var(--bg);
 }
 
 .content {
-    overflow-y: auto;
     display: flex;
     flex: 1;
     flex-direction: column;
 
-    padding: 24px;
-
-    background-color: var(--lp-surface-container-low);
+    min-width: 0;
+    padding: 24px 20px 56px;
 }
 
-@media (width >= 768px) {
-    .container {
+@media (width >= 860px) {
+    .shell {
+        overflow: hidden;
         flex-direction: row;
+        height: 100vh;
     }
 
     .content {
-        padding: 40px 48px;
+        overflow-y: auto;
+        padding: 40px 48px 64px;
     }
 }

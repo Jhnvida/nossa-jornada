@@ -6,27 +6,26 @@ import { formatDate } from "@/utils/formatDate";
 interface TimelineListProps {
     events: TimelineEvent[];
     onEdit: (event: TimelineEvent) => void;
-    onDelete: (id: string) => void;
+    onDelete: (event: TimelineEvent) => void;
 }
 
 export const TimelineList = ({ events, onEdit, onDelete }: TimelineListProps) => {
     return (
-        <div className={styles.list_section}>
-            <div className={styles.event_list}>
-                {events.map((event) => (
-                    <AdminListCard
-                        key={event.id}
-                        imageUrl={event.image_url || undefined}
-                        imageAlt={event.title}
-                        onEdit={() => onEdit(event)}
-                        onDelete={() => onDelete(event.id)}
-                    >
-                        <h4 className={styles.event_title}>{event.title}</h4>
-                        <span className={styles.event_date}>{formatDate(event.date)}</span>
-                        {event.description && <p className={styles.event_description}>{event.description}</p>}
-                    </AdminListCard>
-                ))}
-            </div>
+        <div className={styles.folio_list}>
+            {events.map((event) => (
+                <AdminListCard
+                    key={event.id}
+                    imageUrl={event.image_url}
+                    imageAlt={event.title}
+                    badge={event.is_milestone ? <span className="tag tag-accent">Marco especial</span> : undefined}
+                    onEdit={() => onEdit(event)}
+                    onDelete={() => onDelete(event)}
+                >
+                    <span className={styles.item_meta}>{formatDate(event.date)}</span>
+                    <h3 className={styles.item_title}>{event.title}</h3>
+                    {event.description && <p className={styles.item_description}>{event.description}</p>}
+                </AdminListCard>
+            ))}
         </div>
     );
 };

@@ -13,78 +13,87 @@ interface RecipesFormProps {
 export const RecipesForm = ({ data, onSave, onCancel, loading }: RecipesFormProps) => {
     const [title, setTitle] = useState(data?.title || "");
     const [description, setDescription] = useState(data?.description || "");
-    const [ingredients, setIngredients] = useState(data?.ingredients ? data.ingredients.join("\n") : "");
+    const [ingredientsText, setIngredientsText] = useState(data?.ingredients ? data.ingredients.join("\n") : "");
     const [imageUrl, setImageUrl] = useState(data?.image_url || "");
+
+    const parsedIngredients = ingredientsText
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean);
 
     function handleSubmit(e: SubmitEvent) {
         e.preventDefault();
         onSave({
-            title,
-            description: description || null,
-            ingredients: ingredients.split("\n").filter((i) => i.trim() !== ""),
+            title: title.trim(),
+            description: description.trim() || null,
+            ingredients: parsedIngredients,
             image_url: imageUrl || null,
         });
     }
 
     return (
-        <form className={styles.form_container} onSubmit={handleSubmit}>
-            <h3 className={styles.list_title}>{data ? "Editar Receita" : "Nova Receita"}</h3>
-
-            <div className={styles.form_row}>
-                <div className={styles.form_group}>
-                    <label className="form-label" htmlFor="title">
-                        Título
-                    </label>
-                    <input
-                        className="form-input"
-                        id="title"
-                        type="text"
-                        value={title}
-                        onChange={(e) => setTitle(e.target.value)}
-                        placeholder="Ex: Bolo de Cenoura"
-                        disabled={loading}
-                        required
-                    />
-                </div>
-
-                <div className={styles.form_group}>
-                    <label className="form-label">Imagem (opcional)</label>
-                    <ImageSelector value={imageUrl} onChange={setImageUrl} />
-                </div>
-            </div>
-
-            <div className={styles.form_group_full}>
-                <label className="form-label" htmlFor="description">
-                    Descrição (opcional)
+        <form className={styles.form_stack} onSubmit={handleSubmit}>
+            <div className={styles.form_group}>
+                <label className="form-label" htmlFor="recipe-title">
+                    Nome da receita
                 </label>
-                <textarea
+                <input
                     className="form-input"
-                    id="description"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Conte um pouco sobre essa receita..."
-                    disabled={loading}
-                />
-            </div>
-
-            <div className={styles.form_group_full}>
-                <label className="form-label" htmlFor="ingredients">
-                    Ingredientes (um por linha)
-                </label>
-                <textarea
-                    className="form-input"
-                    id="ingredients"
-                    value={ingredients}
-                    onChange={(e) => setIngredients(e.target.value)}
-                    placeholder="1 xícara de açúcar&#10;2 cenouras..."
+                    id="recipe-title"
+                    name="title"
+                    type="text"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="Ex: Risoto de limão siciliano…"
                     disabled={loading}
                     required
                 />
             </div>
 
+            <div className={styles.form_group}>
+                <label className="form-label" htmlFor="recipe-description">
+                    Descrição (opcional)
+                </label>
+                <textarea
+                    className="form-input"
+                    id="recipe-description"
+                    name="description"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Notas de preparo ou a história dessa receita…"
+                    disabled={loading}
+                />
+            </div>
+
+            <div className={styles.form_group}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+                    <label className="form-label" htmlFor="recipe-ingredients">
+                        Ingredientes (um por linha)
+                    </label>
+                    <span className="form-hint">
+                        {parsedIngredients.length} {parsedIngredients.length === 1 ? "item" : "itens"}
+                    </span>
+                </div>
+                <textarea
+                    className="form-input"
+                    id="recipe-ingredients"
+                    name="ingredients"
+                    value={ingredientsText}
+                    onChange={(e) => setIngredientsText(e.target.value)}
+                    placeholder={"2 xícaras de arroz arbóreo\n1 limão siciliano\nQueijo parmesão…"}
+                    disabled={loading}
+                    required
+                />
+            </div>
+
+            <div className={styles.form_group}>
+                <span className="form-label">Foto (opcional)</span>
+                <ImageSelector value={imageUrl} onChange={setImageUrl} />
+            </div>
+
             <div className={styles.form_actions}>
                 <button type="submit" className="btn btn-primary" disabled={loading}>
-                    {loading ? "Salvando..." : "Salvar"}
+                    {loading ? "Salvando…" : data ? "Salvar alterações" : "Salvar receita"}
                 </button>
                 <button type="button" className="btn btn-secondary" onClick={onCancel} disabled={loading}>
                     Cancelar

@@ -1,127 +1,76 @@
 import { useAuth } from "@/hooks/useAuth";
-import { ChefHat, History, Image, LogOut, Menu, Sparkles, TableConfig, X } from "lucide-react";
-import { AnimatePresence, motion, type Variants } from "motion/react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import styles from "./Sidebar.module.css";
 
-const navigations = [
-    { value: "", label: "A Linha do Tempo", icon: <History /> },
-    { value: "recipes", label: "A Nossa Cozinha", icon: <ChefHat /> },
-    { value: "chapters", label: "Próximos Capítulos", icon: <Sparkles /> },
-    { value: "settings", label: "Configurações", icon: <TableConfig /> },
-    { value: "gallery", label: "Galeria", icon: <Image /> },
+const navItems = [
+    { to: "/dashboard", label: "Visão Geral", end: true },
+    { to: "/dashboard/timeline", label: "Linha do Tempo", end: false },
+    { to: "/dashboard/recipes", label: "Cozinha", end: false },
+    { to: "/dashboard/chapters", label: "Planos", end: false },
+    { to: "/dashboard/gallery", label: "Galeria", end: false },
+    { to: "/dashboard/settings", label: "Configurações", end: false },
 ];
-
-const sidebarVariants: Variants = {
-    hidden: { opacity: 0, x: -30 },
-    visible: {
-        opacity: 1,
-        x: 0,
-        transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] },
-    },
-};
-
-const mobileMenuVariants: Variants = {
-    hidden: { opacity: 0, height: 0 },
-    visible: {
-        opacity: 1,
-        height: "auto",
-        transition: { duration: 0.3, ease: [0.16, 1, 0.3, 1] },
-    },
-    exit: {
-        opacity: 0,
-        height: 0,
-        transition: { duration: 0.2 },
-    },
-};
 
 export const Sidebar = () => {
     const { signOut } = useAuth();
     const navigate = useNavigate();
-    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+    const [mobileOpen, setMobileOpen] = useState(false);
 
-    async function handleSignOut() {
+    function handleSignOut() {
         signOut();
-        navigate("/login");
+        navigate("/login", { replace: true });
     }
 
-    const navContent = (
-        <>
-            {navigations.map((nav) => (
-                <NavLink
-                    key={nav.label}
-                    to={nav.value ? `/dashboard/${nav.value}` : "/dashboard"}
-                    end={nav.value === ""}
-                    className={({ isActive }: { isActive: boolean }) =>
-                        `${styles.nav_item} ${isActive ? styles.active : ""}`
-                    }
-                >
-                    {nav.icon}
-                    <span>{nav.label}</span>
-                </NavLink>
-            ))}
-
-            <div className={styles.footer}>
-                <button onClick={handleSignOut} className="btn btn-secondary" style={{ width: "100%" }}>
-                    <LogOut className={styles.icon} />
-                    Sair
-                </button>
-            </div>
-        </>
-    );
+    function closeMobile() {
+        setMobileOpen(false);
+    }
 
     return (
-        <motion.div className={styles.sidebar} variants={sidebarVariants} initial="hidden" animate="visible">
+        <aside className={styles.sidebar} aria-label="Navegação do painel">
             <div className={styles.header}>
-                <div className={styles.header_content}>
-                    <h1>A Nossa Jornada</h1>
-                    <p>Painel Administrativo</p>
-                </div>
+                <Link to="/dashboard" className={styles.brand} onClick={closeMobile}>
+                    A Nossa Jornada
+                </Link>
 
-                <button className={styles.mobile_menu_btn} onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
-                    {isMobileMenuOpen ? <X /> : <Menu />}
+                <button
+                    type="button"
+                    className={styles.mobile_toggle}
+                    onClick={() => setMobileOpen((prev) => !prev)}
+                    aria-label={mobileOpen ? "Fechar menu" : "Abrir menu"}
+                    aria-expanded={mobileOpen}
+                >
+                    {mobileOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
                 </button>
             </div>
 
-            <div className={styles.nav_desktop}>{navContent}</div>
+            <nav className={`${styles.nav_panel} ${mobileOpen ? styles.nav_panel_open : ""}`}>
+                <div className={styles.nav_list}>
+                    {navItems.map((item) => (
+                        <NavLink
+                            key={item.to}
+                            to={item.to}
+                            end={item.end}
+                            onClick={closeMobile}
+                            className={({ isActive }) => `${styles.nav_item} ${isActive ? styles.active : ""}`}
+                        >
+                            {item.label}
+                        </NavLink>
+                    ))}
+                </div>
 
-            <AnimatePresence>
-                {isMobileMenuOpen && (
-                    <motion.div
-                        className={styles.nav_mobile}
-                        variants={mobileMenuVariants}
-                        initial="hidden"
-                        animate="visible"
-                        exit="exit"
-                        style={{ overflow: "hidden" }}
-                    >
-                        <div className={styles.nav_mobile_inner}>
-                            {navigations.map((nav) => (
-                                <div key={nav.label}>
-                                    <NavLink
-                                        to={nav.value ? `/dashboard/${nav.value}` : "/dashboard"}
-                                        end={nav.value === ""}
-                                        className={({ isActive }: { isActive: boolean }) =>
-                                            `${styles.nav_item} ${isActive ? styles.active : ""}`
-                                        }
-                                    >
-                                        {nav.icon}
-                                        <span>{nav.label}</span>
-                                    </NavLink>
-                                </div>
-                            ))}
+                <div className={styles.footer}>
+                    <Link to="/" className={styles.footer_link} onClick={closeMobile}>
+                        <span>Ver site</span>
+                        <ArrowUpRight size={14} aria-hidden="true" />
+                    </Link>
 
-                            <div className={styles.footer}>
-                                <button onClick={handleSignOut} className="btn btn-secondary" style={{ width: "100%" }}>
-                                    <LogOut className={styles.icon} />
-                                    Sair
-                                </button>
-                            </div>
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-        </motion.div>
+                    <button type="button" onClick={handleSignOut} className={styles.logout_btn}>
+                        Sair
+                    </button>
+                </div>
+            </nav>
+        </aside>
     );
 };
