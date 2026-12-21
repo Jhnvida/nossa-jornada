@@ -149,13 +149,7 @@ export const Chapters = () => {
                 </div>
             )}
 
-            {loading && chapters.length === 0 ? (
-                <div className={styles.list_card}>
-                    {Array.from({ length: 4 }).map((_, i) => (
-                        <div key={i} className={`skeleton ${styles.skeleton_row}`} />
-                    ))}
-                </div>
-            ) : chapters.length === 0 ? (
+            {loading && chapters.length === 0 ? null : chapters.length === 0 ? (
                 <EmptyState
                     icon={<ListChecks size={20} />}
                     title="Nenhum plano cadastrado"

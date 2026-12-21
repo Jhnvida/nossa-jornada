@@ -1,18 +1,13 @@
+import { SmoothImage } from "@/components/ui/SmoothImage";
 import type { Recipe } from "@/types";
 import styles from "./KitchenCard.module.css";
 
 export const KitchenCard = ({ recipe, index }: { recipe: Recipe; index: number }) => {
     return (
-        <article className={styles.row}>
+        <article className={styles.row} data-reveal="">
             {recipe.image_url && (
                 <div className={styles.media}>
-                    <img
-                        src={recipe.image_url}
-                        alt={recipe.title}
-                        className={styles.image}
-                        loading={index < 2 ? "eager" : "lazy"}
-                        decoding="async"
-                    />
+                    <SmoothImage src={recipe.image_url} alt={recipe.title} eager={index === 0} />
                 </div>
             )}
 

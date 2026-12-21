@@ -1,3 +1,4 @@
+import { SmoothImage } from "@/components/ui/SmoothImage";
 import type { TimelineEvent } from "@/types";
 import { formatDate } from "@/utils/formatDate";
 import styles from "./TimelineCard.module.css";
@@ -11,16 +12,10 @@ interface TimelineCardProps {
 export const TimelineCard = ({ event, index, featured = false }: TimelineCardProps) => {
     if (featured) {
         return (
-            <article className={styles.featured}>
+            <article className={styles.featured} data-reveal="">
                 {event.image_url && (
                     <div className={styles.featured_media}>
-                        <img
-                            src={event.image_url}
-                            alt={event.title}
-                            className={styles.image}
-                            loading={index < 2 ? "eager" : "lazy"}
-                            decoding="async"
-                        />
+                        <SmoothImage src={event.image_url} alt={event.title} eager={index < 2} />
                     </div>
                 )}
 
@@ -38,16 +33,10 @@ export const TimelineCard = ({ event, index, featured = false }: TimelineCardPro
     const aspectClass = index % 3 === 1 ? styles.media_tall : styles.media_wide;
 
     return (
-        <article className={styles.entry}>
+        <article className={styles.entry} data-reveal="">
             {event.image_url && (
                 <div className={`${styles.media} ${aspectClass}`}>
-                    <img
-                        src={event.image_url}
-                        alt={event.title}
-                        className={styles.image}
-                        loading={index < 4 ? "eager" : "lazy"}
-                        decoding="async"
-                    />
+                    <SmoothImage src={event.image_url} alt={event.title} eager={index < 2} />
                 </div>
             )}
 

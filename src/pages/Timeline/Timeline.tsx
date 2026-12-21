@@ -99,13 +99,7 @@ export const Timeline = () => {
                 </div>
             )}
 
-            {loading && events.length === 0 ? (
-                <div>
-                    {Array.from({ length: 3 }).map((_, i) => (
-                        <div key={i} className={`skeleton ${styles.skeleton_row}`} />
-                    ))}
-                </div>
-            ) : events.length === 0 ? (
+            {loading && events.length === 0 ? null : events.length === 0 ? (
                 <EmptyState
                     icon={<History size={20} />}
                     title="Nenhum momento registrado"

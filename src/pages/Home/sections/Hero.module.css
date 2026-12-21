@@ -41,11 +41,6 @@
     text-align: left;
 }
 
-.skeleton {
-    width: min(100%, 360px);
-    height: 240px;
-}
-
 @media (width >= 768px) {
     .hero {
         min-height: 78svh;

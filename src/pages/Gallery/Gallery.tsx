@@ -128,13 +128,7 @@ export const Gallery = () => {
                 </button>
             </div>
 
-            {loading && images.length === 0 ? (
-                <div className={styles.grid}>
-                    {Array.from({ length: 8 }).map((_, i) => (
-                        <div key={i} className={`skeleton ${styles.skeleton_tile}`} />
-                    ))}
-                </div>
-            ) : images.length === 0 ? (
+            {loading && images.length === 0 ? null : images.length === 0 ? (
                 <EmptyState
                     icon={<ImageIcon size={20} />}
                     title="Galeria vazia"

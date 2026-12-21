@@ -99,13 +99,7 @@ export const Recipes = () => {
                 </div>
             )}
 
-            {loading && recipes.length === 0 ? (
-                <div>
-                    {Array.from({ length: 3 }).map((_, i) => (
-                        <div key={i} className={`skeleton ${styles.skeleton_row}`} />
-                    ))}
-                </div>
-            ) : recipes.length === 0 ? (
+            {loading && recipes.length === 0 ? null : recipes.length === 0 ? (
                 <EmptyState
                     icon={<ChefHat size={20} />}
                     title="Nenhuma receita salva"

@@ -16,10 +16,6 @@
     gap: 56px;
 }
 
-.group_wrap {
-    width: 100%;
-}
-
 .mobile_list {
     display: flex;
     flex-direction: column;
@@ -28,7 +24,7 @@
 }
 
 .desktop_masonry {
-    display: none;
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 48px;
     align-items: start;
@@ -42,6 +38,10 @@
     gap: 56px;
 }
 
+.column_staggered {
+    margin-top: 72px;
+}
+
 @media (width >= 768px) {
     .timeline_section {
         padding: 88px 48px 104px;
@@ -49,17 +49,5 @@
 
     .flow {
         gap: 80px;
-    }
-
-    .mobile_list {
-        display: none;
-    }
-
-    .desktop_masonry {
-        display: grid;
-    }
-
-    .column_staggered {
-        margin-top: 72px;
     }
 }

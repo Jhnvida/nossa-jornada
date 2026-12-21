@@ -1,4 +1,5 @@
 import { DashboardHeader } from "@/components/layout/DashboardHeader";
+import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { useChapters } from "@/hooks/useChapters";
 import { useEvents } from "@/hooks/useEvents";
 import { useGallery } from "@/hooks/useGallery";
@@ -52,28 +53,46 @@ export const Overview = () => {
                 <Link to="/dashboard/timeline" className={styles.summary_item}>
                     <span className={styles.summary_label}>Momentos</span>
                     <strong className={styles.summary_value}>
-                        {eventsLoading && events.length === 0 ? "—" : events.length}
+                        {eventsLoading && events.length === 0 ? (
+                            "—"
+                        ) : (
+                            <AnimatedNumber value={events.length} duration={0.7} />
+                        )}
                     </strong>
                 </Link>
 
                 <Link to="/dashboard/recipes" className={styles.summary_item}>
                     <span className={styles.summary_label}>Receitas</span>
                     <strong className={styles.summary_value}>
-                        {recipesLoading && recipes.length === 0 ? "—" : recipes.length}
+                        {recipesLoading && recipes.length === 0 ? (
+                            "—"
+                        ) : (
+                            <AnimatedNumber value={recipes.length} duration={0.7} />
+                        )}
                     </strong>
                 </Link>
 
                 <Link to="/dashboard/chapters" className={styles.summary_item}>
                     <span className={styles.summary_label}>Planos concluídos</span>
                     <strong className={styles.summary_value}>
-                        {chaptersLoading && chapters.length === 0 ? "—" : `${completedChapters}/${chapters.length}`}
+                        {chaptersLoading && chapters.length === 0 ? (
+                            "—"
+                        ) : (
+                            <>
+                                <AnimatedNumber value={completedChapters} duration={0.7} />/{chapters.length}
+                            </>
+                        )}
                     </strong>
                 </Link>
 
                 <Link to="/dashboard/gallery" className={styles.summary_item}>
                     <span className={styles.summary_label}>Fotos</span>
                     <strong className={styles.summary_value}>
-                        {galleryLoading && images.length === 0 ? "—" : images.length}
+                        {galleryLoading && images.length === 0 ? (
+                            "—"
+                        ) : (
+                            <AnimatedNumber value={images.length} duration={0.7} />
+                        )}
                     </strong>
                 </Link>
             </section>

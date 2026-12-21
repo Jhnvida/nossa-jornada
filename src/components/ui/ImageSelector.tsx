@@ -114,10 +114,8 @@ export const ImageSelector = ({ value, onChange }: ImageSelectorProps) => {
                 }
             >
                 {loading && images.length === 0 ? (
-                    <div className={styles.grid}>
-                        {Array.from({ length: 8 }).map((_, idx) => (
-                            <div key={idx} className={`skeleton ${styles.skeleton_tile}`} />
-                        ))}
+                    <div className={styles.empty_state}>
+                        <p>Carregando galeria…</p>
                     </div>
                 ) : images.length === 0 ? (
                     <div className={styles.empty_state}>
