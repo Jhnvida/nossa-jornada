@@ -1,5 +1,7 @@
+"use client";
+
+import { supabase } from "@/lib/supabase";
 import { useEffect, useState, type ReactNode } from "react";
-import { supabase } from "../../lib/supabase";
 import { AuthContext } from "./AuthContext";
 
 const SHARED_ACCESS_IDENTITY = "acesso@ourjourney.internal";

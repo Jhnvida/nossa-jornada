@@ -1,6 +1,9 @@
+"use client";
+
+import { useIsomorphicLayoutEffect } from "@/hooks/animation/useIsomorphicLayoutEffect";
 import { gsap } from "@/lib/gsap";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import styles from "./SmoothImage.module.css";
+import { cn } from "@/lib/utils";
+import { useEffect, useRef, useState } from "react";
 
 interface SmoothImageProps {
     src: string;
@@ -23,7 +26,7 @@ export const SmoothImage = ({ src, alt, className = "", eager = false, parallax 
         }
     }, [src]);
 
-    useLayoutEffect(() => {
+    useIsomorphicLayoutEffect(() => {
         if (!parallax || !frameRef.current || !trackRef.current) return;
 
         const mm = gsap.matchMedia();
@@ -52,13 +55,24 @@ export const SmoothImage = ({ src, alt, className = "", eager = false, parallax 
     }, [parallax]);
 
     return (
-        <div ref={frameRef} className={styles.frame}>
-            <div ref={trackRef} className={`${styles.track} ${parallax ? styles.track_parallax : ""}`}>
+        <div ref={frameRef} className="relative h-full w-full overflow-hidden">
+            <div
+                ref={trackRef}
+                className={cn(
+                    "h-full w-full",
+                    parallax &&
+                        "relative top-[-8%] h-[116%] will-change-transform motion-reduce:top-0 motion-reduce:h-full motion-reduce:will-change-auto",
+                )}
+            >
                 <img
                     ref={imgRef}
                     src={src}
                     alt={alt}
-                    className={`${styles.img} ${loaded ? styles.loaded : ""} ${className}`}
+                    className={cn(
+                        "block h-full w-full object-cover transition-opacity duration-420 ease-out-smooth",
+                        loaded ? "opacity-100" : "opacity-0",
+                        className,
+                    )}
                     loading={eager ? "eager" : "lazy"}
                     decoding="async"
                     onLoad={() => setLoaded(true)}

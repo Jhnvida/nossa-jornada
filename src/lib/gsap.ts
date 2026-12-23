@@ -1,11 +1,15 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-gsap.registerPlugin(ScrollTrigger);
+if (typeof window !== "undefined") {
+    gsap.registerPlugin(ScrollTrigger);
+}
 
 let refreshTimer: number | null = null;
 
 export function scheduleScrollRefresh() {
+    if (typeof window === "undefined") return;
+
     if (refreshTimer !== null) {
         window.clearTimeout(refreshTimer);
     }

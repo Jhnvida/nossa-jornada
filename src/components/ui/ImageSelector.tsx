@@ -1,7 +1,9 @@
-import { useGallery } from "@/hooks/useGallery";
+"use client";
+
+import { useGallery } from "@/hooks/supabase/useGallery";
+import { cn } from "@/lib/utils";
 import { Check, Image as ImageIcon, Upload, X } from "lucide-react";
 import { useRef, useState, type ChangeEvent } from "react";
-import styles from "./ImageSelector.module.css";
 import { Modal } from "./Modal";
 
 interface ImageSelectorProps {
@@ -42,14 +44,14 @@ export const ImageSelector = ({ value, onChange }: ImageSelectorProps) => {
     }
 
     return (
-        <div className={styles.selector_container}>
+        <div className="flex flex-col gap-2.5">
             {value ? (
-                <div className={styles.preview_row}>
-                    <div className={styles.selected_preview}>
-                        <img src={value} alt="Imagem selecionada" />
+                <div className="flex items-center gap-3.5">
+                    <div className="relative h-24 w-24 shrink-0 overflow-hidden border border-border bg-surface-subtle">
+                        <img src={value} alt="Imagem selecionada" className="block h-full w-full object-cover" />
                         <button
                             type="button"
-                            className={styles.remove_preview_btn}
+                            className="absolute top-1 right-1 flex h-5.5 w-5.5 cursor-pointer items-center justify-center rounded-[4px] border-0 bg-[#0a0a0a]/70 text-on-primary transition-colors duration-140 ease-out-smooth hover:bg-text"
                             onClick={handleRemove}
                             aria-label="Remover imagem"
                         >
@@ -57,18 +59,30 @@ export const ImageSelector = ({ value, onChange }: ImageSelectorProps) => {
                         </button>
                     </div>
 
-                    <div className={styles.preview_actions}>
-                        <button type="button" className="btn btn-secondary btn-small" onClick={handleOpen}>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <button
+                            type="button"
+                            className="inline-flex h-7.5 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-border bg-surface px-3 text-[12.5px] font-medium leading-none text-text transition-[background-color,color,border-color] duration-140 ease-out-smooth hover:not-disabled:border-border-strong hover:not-disabled:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-45"
+                            onClick={handleOpen}
+                        >
                             <ImageIcon size={14} aria-hidden="true" />
                             Trocar foto
                         </button>
-                        <button type="button" className="btn btn-ghost btn-small" onClick={handleRemove}>
+                        <button
+                            type="button"
+                            className="inline-flex h-7.5 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-transparent bg-transparent px-3 text-[12.5px] font-medium leading-none text-text-secondary transition-[background-color,color,border-color] duration-140 ease-out-smooth hover:not-disabled:bg-surface-subtle hover:not-disabled:text-text disabled:cursor-not-allowed disabled:opacity-45"
+                            onClick={handleRemove}
+                        >
                             Remover
                         </button>
                     </div>
                 </div>
             ) : (
-                <button type="button" className={styles.empty_trigger} onClick={handleOpen}>
+                <button
+                    type="button"
+                    className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-sm border border-dashed border-border-strong bg-bg px-4 py-4.5 text-[13px] font-medium text-text-secondary transition-[border-color,color,background-color] duration-140 ease-out-smooth hover:border-text hover:bg-surface-subtle hover:text-text"
+                    onClick={handleOpen}
+                >
                     <ImageIcon size={18} aria-hidden="true" />
                     <span>Escolher foto da galeria</span>
                 </button>
@@ -84,10 +98,9 @@ export const ImageSelector = ({ value, onChange }: ImageSelectorProps) => {
                     <>
                         <button
                             type="button"
-                            className="btn btn-secondary"
+                            className="mr-auto inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-border bg-surface px-4 text-[13.5px] font-medium leading-none text-text transition-[background-color,color,border-color] duration-140 ease-out-smooth hover:not-disabled:border-border-strong hover:not-disabled:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-45"
                             onClick={() => fileInputRef.current?.click()}
                             disabled={loading}
-                            style={{ marginRight: "auto" }}
                         >
                             <Upload size={15} aria-hidden="true" />
                             {loading ? "Enviando…" : "Enviar nova"}
@@ -97,14 +110,18 @@ export const ImageSelector = ({ value, onChange }: ImageSelectorProps) => {
                             type="file"
                             accept="image/*"
                             onChange={handleQuickUpload}
-                            className={styles.hidden_input}
+                            className="hidden"
                         />
-                        <button type="button" className="btn btn-secondary" onClick={() => setIsModalOpen(false)}>
+                        <button
+                            type="button"
+                            className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-border bg-surface px-4 text-[13.5px] font-medium leading-none text-text transition-[background-color,color,border-color] duration-140 ease-out-smooth hover:not-disabled:border-border-strong hover:not-disabled:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-45"
+                            onClick={() => setIsModalOpen(false)}
+                        >
                             Cancelar
                         </button>
                         <button
                             type="button"
-                            className="btn btn-primary"
+                            className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-primary bg-primary px-4 text-[13.5px] font-medium leading-none text-on-primary transition-[background-color,color,border-color] duration-140 ease-out-smooth hover:not-disabled:border-primary-hover hover:not-disabled:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-45"
                             onClick={handleConfirm}
                             disabled={!tempSelected}
                         >
@@ -114,32 +131,43 @@ export const ImageSelector = ({ value, onChange }: ImageSelectorProps) => {
                 }
             >
                 {loading && images.length === 0 ? (
-                    <div className={styles.empty_state}>
+                    <div className="flex flex-col items-center gap-1.5 px-5 py-11 text-center text-sm font-medium text-text">
                         <p>Carregando galeria…</p>
                     </div>
                 ) : images.length === 0 ? (
-                    <div className={styles.empty_state}>
+                    <div className="flex flex-col items-center gap-1.5 px-5 py-11 text-center text-sm font-medium text-text">
                         <p>Nenhuma imagem na galeria ainda.</p>
-                        <p className={styles.empty_hint}>
+                        <p className="text-[13px] font-normal text-text-secondary">
                             Use o botão “Enviar nova” abaixo para adicionar a primeira foto.
                         </p>
                     </div>
                 ) : (
-                    <div className={styles.grid}>
+                    <div className="grid grid-cols-[repeat(auto-fill,minmax(118px,1fr))] gap-2.5 md:grid-cols-[repeat(auto-fill,minmax(136px,1fr))]">
                         {images.map((img) => {
                             const isSelected = tempSelected === img.url;
                             return (
                                 <button
                                     type="button"
                                     key={img.name}
-                                    className={`${styles.image_item} ${isSelected ? styles.image_item_selected : ""}`}
+                                    className={cn(
+                                        "relative aspect-square w-full cursor-pointer overflow-hidden border-2 border-transparent bg-surface-subtle p-0 transition-colors duration-140 ease-out-smooth hover:border-border-strong",
+                                        isSelected && "border-text hover:border-text",
+                                    )}
                                     onClick={() => setTempSelected(img.url)}
                                     aria-pressed={isSelected}
                                     aria-label={`Selecionar foto ${img.name}`}
                                 >
-                                    <img src={img.url} alt="" className={styles.image} loading="lazy" />
+                                    <img
+                                        src={img.url}
+                                        alt=""
+                                        className="block h-full w-full object-cover"
+                                        loading="lazy"
+                                    />
                                     {isSelected && (
-                                        <span className={styles.selected_badge} aria-hidden="true">
+                                        <span
+                                            className="absolute top-1.5 right-1.5 flex h-5.5 w-5.5 items-center justify-center bg-text text-on-primary"
+                                            aria-hidden="true"
+                                        >
                                             <Check size={13} />
                                         </span>
                                     )}

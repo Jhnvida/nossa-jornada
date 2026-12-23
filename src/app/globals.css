@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+@theme inline {
+    --color-bg: #fafafa;
+    --color-surface: #ffffff;
+    --color-surface-subtle: #f5f5f5;
+    --color-surface-hover: #efefef;
+    --color-text: #0a0a0a;
+    --color-text-secondary: #525252;
+    --color-text-muted: #737373;
+    --color-border: #e5e5e5;
+    --color-border-strong: #d4d4d4;
+    --color-primary: #0a0a0a;
+    --color-primary-hover: #262626;
+    --color-on-primary: #ffffff;
+    --color-success: #15803d;
+    --color-success-subtle: #f0fdf4;
+    --color-danger: #dc2626;
+    --color-danger-hover: #b91c1c;
+    --color-danger-subtle: #fef2f2;
+
+    --font-heading: var(--font-outfit), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+    --radius-sm: 6px;
+    --radius-md: 8px;
+
+    --ease-out-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+
+    --animate-skeleton: skeleton-shimmer 1.4s ease-in-out infinite;
+    --animate-toast-in: toast-in 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    --animate-toast-out: toast-out 180ms ease-in forwards;
+    --animate-modal-overlay: modal-overlay-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    --animate-modal-content: modal-content-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+    html {
+        color-scheme: light;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        font-family: var(--font-sans);
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--color-text);
+        background-color: var(--color-bg);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    ::selection {
+        color: var(--color-on-primary);
+        background-color: var(--color-primary);
+    }
+
+    button {
+        touch-action: manipulation;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-text);
+        outline-offset: 2px;
+    }
+}
+
+@keyframes skeleton-shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+@keyframes toast-in {
+    from {
+        transform: translateY(10px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes toast-out {
+    from {
+        transform: translateY(0);
+        opacity: 1;
+    }
+
+    to {
+        transform: translateY(6px);
+        opacity: 0;
+    }
+}
+
+@keyframes modal-overlay-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes modal-content-in {
+    from {
+        transform: translateY(8px) scale(0.985);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
