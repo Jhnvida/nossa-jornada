@@ -6,11 +6,16 @@ import { Kitchen } from "@/components/home/sections/Kitchen";
 import { Timeline } from "@/components/home/sections/Timeline";
 import { useSmoothScroll } from "@/hooks/animation/useSmoothScroll";
 import { useHomeData } from "@/hooks/supabase/useHomeData";
+import type { HomeDataPayload } from "@/lib/home-data";
 import Link from "next/link";
 
-export const HomeClient = () => {
+interface HomeClientProps {
+    initialData?: HomeDataPayload | null;
+}
+
+export const HomeClient = ({ initialData }: HomeClientProps = {}) => {
     useSmoothScroll();
-    const { settings, events, recipes, chapters, ready } = useHomeData();
+    const { settings, events, recipes, chapters, ready } = useHomeData(initialData);
 
     return (
         <div className="flex min-h-screen flex-col bg-bg" id="top">

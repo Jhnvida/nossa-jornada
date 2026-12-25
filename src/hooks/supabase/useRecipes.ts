@@ -1,72 +1,120 @@
 "use client";
 
+import { revalidateHomeData } from "@/app/actions/revalidate";
+import { fetchWithCache, getCached, setCached, subscribeCache } from "@/lib/client-cache";
 import { supabase } from "@/lib/supabase";
 import type { Recipe } from "@/types";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
-export const useRecipes = () => {
-    const [recipes, setRecipes] = useState<Recipe[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+const CACHE_KEY = "recipes";
 
-    async function fetchRecipes() {
-        setLoading(true);
-        const { data, error: err } = await supabase
-            .from("recipes")
-            .select("*")
-            .order("created_at", { ascending: true });
+async function queryRecipes(): Promise<Recipe[]> {
+    const { data, error } = await supabase
+        .from("recipes")
+        .select("*")
+        .order("created_at", { ascending: true });
 
-        if (err) setError("Erro ao carregar receitas.");
-        else setRecipes(data);
-
-        setLoading(false);
+    if (error) {
+        throw new Error("Erro ao carregar receitas.");
     }
 
+    return (data as Recipe[] | null) ?? [];
+}
+
+export const useRecipes = () => {
+    const cached = getCached<Recipe[]>(CACHE_KEY);
+    const [recipes, setRecipes] = useState<Recipe[]>(cached ?? []);
+    const [loading, setLoading] = useState(cached === undefined);
+    const [error, setError] = useState<string | null>(null);
+
     useEffect(() => {
+        const unsub = subscribeCache(CACHE_KEY, () => {
+            const next = getCached<Recipe[]>(CACHE_KEY);
+            if (next !== undefined) {
+                setRecipes(next);
+            }
+        });
+
         let active = true;
-
-        async function load() {
-            const { data, error: err } = await supabase
-                .from("recipes")
-                .select("*")
-                .order("created_at", { ascending: true });
-
-            if (!active) return;
-            if (err) setError("Erro ao carregar receitas.");
-            else setRecipes(data);
-            setLoading(false);
-        }
-
-        load();
+        fetchWithCache(CACHE_KEY, queryRecipes)
+            .then((data) => {
+                if (!active) return;
+                setRecipes(data);
+                setError(null);
+            })
+            .catch((err: unknown) => {
+                if (!active) return;
+                setError(err instanceof Error ? err.message : "Erro ao carregar receitas.");
+            })
+            .finally(() => {
+                if (active) setLoading(false);
+            });
 
         return () => {
             active = false;
+            unsub();
         };
     }, []);
 
-    async function addRecipe(recipe: Omit<Recipe, "id" | "created_at">) {
+    const addRecipe = useCallback(async (recipe: Omit<Recipe, "id" | "created_at">) => {
         setLoading(true);
-        const { error: err } = await supabase.from("recipes").insert(recipe);
+        setError(null);
+        const { data, error: err } = await supabase
+            .from("recipes")
+            .insert(recipe)
+            .select("*")
+            .single();
 
-        if (err) setError("Erro ao adicionar receita.");
-        else await fetchRecipes();
-    }
+        if (err || !data) {
+            setError("Erro ao adicionar receita.");
+        } else {
+            const prev = getCached<Recipe[]>(CACHE_KEY) ?? [];
+            setCached(CACHE_KEY, [...prev, data as Recipe]);
+            void revalidateHomeData().catch(() => {});
+        }
+        setLoading(false);
+    }, []);
 
-    async function updateRecipe(id: string, updates: Partial<Recipe>) {
+    const updateRecipe = useCallback(async (id: string, updates: Partial<Recipe>) => {
         setLoading(true);
-        const { error: err } = await supabase.from("recipes").update(updates).eq("id", id);
+        setError(null);
+        const { data, error: err } = await supabase
+            .from("recipes")
+            .update(updates)
+            .eq("id", id)
+            .select("*")
+            .single();
 
-        if (err) setError("Erro ao atualizar receita.");
-        else await fetchRecipes();
-    }
+        if (err || !data) {
+            setError("Erro ao atualizar receita.");
+        } else {
+            const prev = getCached<Recipe[]>(CACHE_KEY) ?? [];
+            setCached(
+                CACHE_KEY,
+                prev.map((item) => (item.id === id ? (data as Recipe) : item)),
+            );
+            void revalidateHomeData().catch(() => {});
+        }
+        setLoading(false);
+    }, []);
 
-    async function removeRecipe(id: string) {
+    const removeRecipe = useCallback(async (id: string) => {
         setLoading(true);
+        setError(null);
         const { error: err } = await supabase.from("recipes").delete().eq("id", id);
 
-        if (err) setError("Erro ao excluir receita.");
-        else await fetchRecipes();
-    }
+        if (err) {
+            setError("Erro ao excluir receita.");
+        } else {
+            const prev = getCached<Recipe[]>(CACHE_KEY) ?? [];
+            setCached(
+                CACHE_KEY,
+                prev.filter((item) => item.id !== id),
+            );
+            void revalidateHomeData().catch(() => {});
+        }
+        setLoading(false);
+    }, []);
 
     return { recipes, loading, error, addRecipe, updateRecipe, removeRecipe };
 };

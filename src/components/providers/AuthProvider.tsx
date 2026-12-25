@@ -1,7 +1,7 @@
 "use client";
 
 import { supabase } from "@/lib/supabase";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AuthContext } from "./AuthContext";
 
 const SHARED_ACCESS_IDENTITY = "acesso@ourjourney.internal";
@@ -26,7 +26,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         return () => subscription.unsubscribe();
     }, []);
 
-    async function signInWithKey(key: string): Promise<{ error?: string }> {
+    const signInWithKey = useCallback(async (key: string): Promise<{ error?: string }> => {
         if (!key.trim()) {
             return { error: "Informe a chave de acesso." };
         }
@@ -41,9 +41,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
 
         return {};
-    }
+    }, []);
 
-    async function updateKey(newKey: string): Promise<{ error?: string }> {
+    const updateKey = useCallback(async (newKey: string): Promise<{ error?: string }> => {
         if (!newKey.trim()) {
             return { error: "Informe a nova chave de acesso." };
         }
@@ -57,13 +57,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
 
         return {};
-    }
+    }, []);
 
-    async function signOut() {
+    const signOut = useCallback(async () => {
         await supabase.auth.signOut();
-    }
+    }, []);
 
-    return (
-        <AuthContext value={{ isAuthenticated, loading, signInWithKey, signOut, updateKey }}>{children}</AuthContext>
+    const contextValue = useMemo(
+        () => ({ isAuthenticated, loading, signInWithKey, signOut, updateKey }),
+        [isAuthenticated, loading, signInWithKey, signOut, updateKey],
     );
+
+    return <AuthContext value={contextValue}>{children}</AuthContext>;
 };

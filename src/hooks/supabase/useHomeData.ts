@@ -1,5 +1,7 @@
 "use client";
 
+import { setCached } from "@/lib/client-cache";
+import type { HomeDataPayload } from "@/lib/home-data";
 import { supabase } from "@/lib/supabase";
 import type { Chapter, Recipe, Setting, TimelineEvent } from "@/types";
 import { useEffect, useState } from "react";
@@ -12,16 +14,35 @@ interface HomeData {
     ready: boolean;
 }
 
-export const useHomeData = (): HomeData => {
-    const [data, setData] = useState<HomeData>({
-        settings: null,
-        events: [],
-        recipes: [],
-        chapters: [],
-        ready: false,
-    });
+export const useHomeData = (initialData?: HomeDataPayload | null): HomeData => {
+    const hasInitial = Boolean(initialData);
+    const [data, setData] = useState<HomeData>(() =>
+        initialData
+            ? {
+                  settings: initialData.settings,
+                  events: initialData.events,
+                  recipes: initialData.recipes,
+                  chapters: initialData.chapters,
+                  ready: true,
+              }
+            : {
+                  settings: null,
+                  events: [],
+                  recipes: [],
+                  chapters: [],
+                  ready: false,
+              },
+    );
 
     useEffect(() => {
+        if (initialData) {
+            setCached("settings", initialData.settings);
+            setCached("events", initialData.events);
+            setCached("recipes", initialData.recipes);
+            setCached("chapters", initialData.chapters);
+            return;
+        }
+
         let active = true;
 
         async function loadAll() {
@@ -35,11 +56,21 @@ export const useHomeData = (): HomeData => {
 
                 if (!active) return;
 
+                const nextSettings = (settingsRes.data as Setting | null) ?? null;
+                const nextEvents = (eventsRes.data as TimelineEvent[] | null) ?? [];
+                const nextRecipes = (recipesRes.data as Recipe[] | null) ?? [];
+                const nextChapters = (chaptersRes.data as Chapter[] | null) ?? [];
+
+                setCached("settings", nextSettings);
+                setCached("events", nextEvents);
+                setCached("recipes", nextRecipes);
+                setCached("chapters", nextChapters);
+
                 setData({
-                    settings: (settingsRes.data as Setting | null) ?? null,
-                    events: (eventsRes.data as TimelineEvent[] | null) ?? [],
-                    recipes: (recipesRes.data as Recipe[] | null) ?? [],
-                    chapters: (chaptersRes.data as Chapter[] | null) ?? [],
+                    settings: nextSettings,
+                    events: nextEvents,
+                    recipes: nextRecipes,
+                    chapters: nextChapters,
                     ready: true,
                 });
             } catch (err) {
@@ -55,7 +86,7 @@ export const useHomeData = (): HomeData => {
         return () => {
             active = false;
         };
-    }, []);
+    }, [hasInitial, initialData]);
 
     return data;
 };

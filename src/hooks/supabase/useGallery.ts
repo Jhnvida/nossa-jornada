@@ -1,8 +1,9 @@
 "use client";
 
+import { fetchWithCache, getCached, setCached, subscribeCache } from "@/lib/client-cache";
 import { supabase } from "@/lib/supabase";
 import type { GalleryPhoto } from "@/types";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export interface GalleryImage extends GalleryPhoto {
     name: string;
@@ -10,86 +11,70 @@ export interface GalleryImage extends GalleryPhoto {
 }
 
 const BUCKET_NAME = "journey_images";
+const CACHE_KEY = "gallery";
+
+function toGalleryImage(photo: GalleryPhoto): GalleryImage {
+    const { data: publicUrlData } = supabase.storage.from(BUCKET_NAME).getPublicUrl(photo.storage_path);
+    return {
+        ...photo,
+        name: photo.storage_path,
+        url: publicUrlData.publicUrl,
+    };
+}
+
+async function queryGallery(): Promise<GalleryImage[]> {
+    const { data, error } = await supabase
+        .from("gallery_photos")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        throw new Error("Erro ao carregar imagens da galeria.");
+    }
+
+    return ((data as GalleryPhoto[] | null) ?? []).map(toGalleryImage);
+}
 
 export const useGallery = (enabled = true) => {
-    const [images, setImages] = useState<GalleryImage[]>([]);
-    const [loading, setLoading] = useState(enabled);
+    const cached = getCached<GalleryImage[]>(CACHE_KEY);
+    const [images, setImages] = useState<GalleryImage[]>(cached ?? []);
+    const [loading, setLoading] = useState(enabled && cached === undefined);
     const [error, setError] = useState<string | null>(null);
-
-    async function fetchImages() {
-        setLoading(true);
-
-        const { data, error: err } = await supabase
-            .from("gallery_photos")
-            .select("*")
-            .order("created_at", { ascending: false });
-
-        if (err) {
-            setError("Erro ao carregar imagens da galeria.");
-            setLoading(false);
-            return;
-        }
-
-        if (data) {
-            const imageObjects = data.map((photo) => {
-                const { data: publicUrlData } = supabase.storage.from(BUCKET_NAME).getPublicUrl(photo.storage_path);
-                return {
-                    ...photo,
-                    name: photo.storage_path,
-                    url: publicUrlData.publicUrl,
-                };
-            });
-
-            setImages(imageObjects);
-        }
-
-        setLoading(false);
-    }
 
     useEffect(() => {
         if (!enabled) return;
 
+        const unsub = subscribeCache(CACHE_KEY, () => {
+            const next = getCached<GalleryImage[]>(CACHE_KEY);
+            if (next !== undefined) {
+                setImages(next);
+            }
+        });
+
         let active = true;
-
-        async function load() {
-            const { data, error: err } = await supabase
-                .from("gallery_photos")
-                .select("*")
-                .order("created_at", { ascending: false });
-
-            if (!active) return;
-
-            if (err) {
-                setError("Erro ao carregar imagens da galeria.");
-                setLoading(false);
-                return;
-            }
-
-            if (data) {
-                const imageObjects = data.map((photo) => {
-                    const { data: publicUrlData } = supabase.storage.from(BUCKET_NAME).getPublicUrl(photo.storage_path);
-                    return {
-                        ...photo,
-                        name: photo.storage_path,
-                        url: publicUrlData.publicUrl,
-                    };
-                });
-
-                setImages(imageObjects);
-            }
-
-            setLoading(false);
-        }
-
-        load();
+        fetchWithCache(CACHE_KEY, queryGallery)
+            .then((data) => {
+                if (!active) return;
+                setImages(data);
+                setError(null);
+            })
+            .catch((err: unknown) => {
+                if (!active) return;
+                setError(err instanceof Error ? err.message : "Erro ao carregar imagens da galeria.");
+            })
+            .finally(() => {
+                if (active) setLoading(false);
+            });
 
         return () => {
             active = false;
+            unsub();
         };
     }, [enabled]);
 
-    async function uploadImage(file: File) {
+    const uploadImage = useCallback(async (file: File) => {
         setLoading(true);
+        setError(null);
         const fileExt = file.name.split(".").pop();
         const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`;
 
@@ -101,18 +86,25 @@ export const useGallery = (enabled = true) => {
             return;
         }
 
-        const { error: dbError } = await supabase.from("gallery_photos").insert([{ storage_path: fileName }]);
+        const { data, error: dbError } = await supabase
+            .from("gallery_photos")
+            .insert([{ storage_path: fileName }])
+            .select("*")
+            .single();
 
-        if (dbError) {
+        if (dbError || !data) {
             setError("Erro ao salvar referência da imagem.");
-            setLoading(false);
         } else {
-            await fetchImages();
+            const prev = getCached<GalleryImage[]>(CACHE_KEY) ?? [];
+            setCached(CACHE_KEY, [toGalleryImage(data as GalleryPhoto), ...prev]);
         }
-    }
 
-    async function deleteImage(name: string) {
+        setLoading(false);
+    }, []);
+
+    const deleteImage = useCallback(async (name: string) => {
         setLoading(true);
+        setError(null);
 
         const { error: dbError } = await supabase.from("gallery_photos").delete().eq("storage_path", name);
 
@@ -126,11 +118,16 @@ export const useGallery = (enabled = true) => {
 
         if (storageError) {
             setError("Erro ao excluir o arquivo da imagem.");
-            setLoading(false);
         } else {
-            await fetchImages();
+            const prev = getCached<GalleryImage[]>(CACHE_KEY) ?? [];
+            setCached(
+                CACHE_KEY,
+                prev.filter((img) => img.name !== name),
+            );
         }
-    }
+
+        setLoading(false);
+    }, []);
 
     return { images, loading, error, uploadImage, deleteImage };
 };
